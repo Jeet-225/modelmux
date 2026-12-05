@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ModelMux</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ModelMux</h1>
+      <p class="subtitle">One prompt, every model, side by side.</p>
+    </header>
+
+    <main>
+      <!-- Prompt area -->
+      <section class="prompt-section">
+        <textarea id="prompt" rows="3" placeholder="Ask anything…"></textarea>
+        <p class="prompt-hint">Enter to send · Shift+Enter for new line</p>
+        <div class="controls">
+          <div class="model-picker" id="model-picker">
+            <!-- populated by JS -->
+          </div>
+          <div class="actions">
+            <label class="toggle" title="Merge the best parts of all answers">
+              <input type="checkbox" id="combine-toggle"> Combine answers
+            </label>
+            <button id="send-btn">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Combined answer (shown when toggle is on) -->
+      <section id="combined-section" class="combined-section hidden">
+        <h2>Combined answer</h2>
+        <div id="combined-body" class="card-body"></div>
+      </section>
+
+      <!-- Model answer cards -->
+      <section id="results" class="results-grid">
+        <div id="empty-state">
+          <p class="empty-label">Try an example</p>
+          <div class="example-chips">
+            <button type="button" class="example-chip">Explain recursion in 3 lines</button>
+            <button type="button" class="example-chip">Write a Python function to reverse a linked list</button>
+            <button type="button" class="example-chip">REST vs GraphQL: when to use which?</button>
+            <button type="button" class="example-chip">Give me 3 project ideas for an AI engineer portfolio</button>
+          </div>
+
+          <div class="how-it-works">
+            <div class="step-card">
+              <span class="step-num">01</span>
+              <h3>Pick models</h3>
+              <p>Select any free or paid models you've configured.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">02</span>
+              <h3>Send one prompt</h3>
+              <p>All models are called in parallel.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">03</span>
+              <h3>Compare</h3>
+              <p>See answers and latency side by side, or merge them.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built with Flask + LiteLLM</p>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+  <script src="/static/script.js"></script>
+</body>
+</html>
