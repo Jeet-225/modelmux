@@ -1,15 +1,12 @@
-"""ModelMux — Flask app entry point."""
-
 import asyncio
 from flask import Flask, render_template, request, jsonify
 from dotenv import load_dotenv
 
-load_dotenv(override=True)  # reads .env (never hardcodes keys)
+load_dotenv(override=True) 
 
 from models import MODELS, JUDGE_MODEL
 import llm
 
-# Clean whitespace/quotes from API keys after loading .env.
 llm.clean_keys()
 
 app = Flask(__name__)
@@ -34,12 +31,12 @@ def ask():
     if not selected:
         return jsonify({"error": "No models selected."}), 400
 
-    # Run all models in parallel.
+   
     results = asyncio.run(llm.run_models(prompt, selected))
 
     response = {"results": results}
 
-    # Optionally combine answers with judge model.
+    
     if combine:
         combined = asyncio.run(llm.combine_answers(prompt, results, JUDGE_MODEL))
         response["combined"] = combined
