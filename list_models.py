@@ -1,5 +1,3 @@
-"""Helper: list available model IDs from NVIDIA NIM and OpenRouter free tier."""
-
 import os
 import requests
 from dotenv import load_dotenv
@@ -8,12 +6,12 @@ load_dotenv(override=True)
 
 
 def _clean(val: str) -> str:
-    """Strip whitespace and surrounding quotes."""
+   
     return val.strip().strip("'\"") if val else ""
 
 
 def list_nvidia_models():
-    """Print all model IDs from NVIDIA NIM API."""
+    
     key = _clean(os.environ.get("NVIDIA_NIM_API_KEY", ""))
     if not key:
         print("[NVIDIA] NVIDIA_NIM_API_KEY not set, skipping.")
@@ -36,7 +34,7 @@ def list_nvidia_models():
 
 
 def list_openrouter_free():
-    """Print all free model IDs from OpenRouter."""
+    
     print("[OpenRouter] Fetching free models...")
     try:
         resp = requests.get("https://openrouter.ai/api/v1/models", timeout=15)
