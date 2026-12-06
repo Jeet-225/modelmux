@@ -1,5 +1,3 @@
-"""LLM calling logic — parallel async calls via LiteLLM."""
-
 import asyncio
 import logging
 import os
@@ -7,11 +5,9 @@ import re
 import time
 import litellm
 
-# Silence litellm's verbose logging.
 litellm.suppress_debug_info = True
 logger = logging.getLogger("modelmux")
 
-# Map model-id prefixes to the env var they need.
 _KEY_MAP = {
     "gemini/": "GEMINI_API_KEY",
     "nvidia_nim/": "NVIDIA_NIM_API_KEY",
@@ -20,7 +16,6 @@ _KEY_MAP = {
     "anthropic/": "ANTHROPIC_API_KEY",
 }
 
-# Status codes that should NOT be retried.
 _NO_RETRY_CODES = {401, 404, 410}
 
 
@@ -44,7 +39,7 @@ def check_key(model_id: str) -> bool:
     """Return True if the required API key is present."""
     key_name = _required_key(model_id)
     if key_name is None:
-        return True  # unknown prefix — let litellm try
+        return True  
     return bool(os.environ.get(key_name))
 
 
@@ -68,7 +63,7 @@ def _friendly_error(e: Exception) -> str:
         return "Rate limit reached. Try again in a minute"
     if status == 503:
         return "Provider is busy. Try again shortly"
-    # Fallback: first 150 chars.
+    
     return str(e)[:150]
 
 
@@ -80,7 +75,7 @@ async def _call_model(model_id: str, prompt: str, timeout: float = 90.0) -> dict
 
     start = time.time()
     last_err = None
-    max_attempts = 3  # initial + 2 retries
+    max_attempts = 3  
 
     for attempt in range(max_attempts):
         try:
@@ -93,7 +88,7 @@ async def _call_model(model_id: str, prompt: str, timeout: float = 90.0) -> dict
                 timeout=timeout,
             )
             elapsed = round(time.time() - start, 2)
-            # Some reasoning models put text in reasoning_content instead of content.
+            
             msg = resp.choices[0].message
             answer = msg.content or getattr(msg, "reasoning_content", None) or "Empty response from model"
             return {"model": model_id, "answer": answer, "time": elapsed}
@@ -110,10 +105,10 @@ async def _call_model(model_id: str, prompt: str, timeout: float = 90.0) -> dict
             last_err = e
             status = getattr(e, "status_code", None)
             logger.warning("[%s] attempt %d: %s", model_id, attempt + 1, _mask_keys(str(e)))
-            # Don't retry on auth/not-found errors.
+            
             if status in _NO_RETRY_CODES:
                 break
-            # Retry on 429, 503, or unknown errors.
+            
             if attempt < max_attempts - 1:
                 await asyncio.sleep(3)
                 continue
@@ -133,7 +128,7 @@ async def combine_answers(prompt: str, results: list[dict], judge_model: str) ->
     """Ask the judge model to merge the best parts of all answers."""
     from models import MODELS
 
-    # Only include successful, non-empty answers.
+    
     parts = []
     for r in results:
         ans = r.get("answer", "")
@@ -151,7 +146,7 @@ async def combine_answers(prompt: str, results: list[dict], judge_model: str) ->
         "Answers:\n" + "\n".join(parts)
     )
 
-    # Try judge model, then fall back to other free models.
+
     candidates = [judge_model] + [m["id"] for m in MODELS if m["free"] and m["id"] != judge_model]
     for model in candidates:
         if not check_key(model):
