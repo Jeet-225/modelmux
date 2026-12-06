@@ -1,4 +1,3 @@
-// --- DOM refs ---
 const promptEl      = document.getElementById("prompt");
 const sendBtn       = document.getElementById("send-btn");
 const pickerEl      = document.getElementById("model-picker");
@@ -10,14 +9,12 @@ const emptyStateEl  = document.getElementById("empty-state");
 
 let models = [];
 
-// --- Safely escape HTML to prevent injection ---
 function escapeHtml(str) {
   const div = document.createElement("div");
   div.textContent = str;
   return div.innerHTML;
 }
 
-// --- Load models and render checkboxes ---
 async function loadModels() {
   const resp = await fetch("/models");
   models = await resp.json();
@@ -45,7 +42,6 @@ async function loadModels() {
   });
 }
 
-// --- Build a spinner card for a model ---
 function spinnerCard(modelId) {
   const name = escapeHtml((models.find(m => m.id === modelId) || {}).name || modelId);
   return `<div class="card" data-model="${escapeHtml(modelId)}">
@@ -54,7 +50,6 @@ function spinnerCard(modelId) {
   </div>`;
 }
 
-// --- Copy text to clipboard ---
 function copyText(btn) {
   const body = btn.closest(".card, .combined-section").querySelector(".card-body");
   if (!body) return;
@@ -64,7 +59,6 @@ function copyText(btn) {
   });
 }
 
-// --- Fill a card with the result ---
 function fillCard(r, fastestModel) {
   const card = resultsEl.querySelector(`.card[data-model="${CSS.escape(r.model)}"]`);
   if (!card) return;
@@ -83,7 +77,7 @@ function fillCard(r, fastestModel) {
       badge.textContent = "fastest";
       header.appendChild(badge);
     }
-    // Add copy button.
+    
     const copyBtn = document.createElement("button");
     copyBtn.className = "copy-btn";
     copyBtn.textContent = "Copy";
@@ -98,7 +92,6 @@ function fillCard(r, fastestModel) {
   }
 }
 
-// --- Send prompt ---
 async function send() {
   const prompt = promptEl.value.trim();
   if (!prompt) return;
@@ -106,7 +99,7 @@ async function send() {
   const selected = [...pickerEl.querySelectorAll("input:checked")].map(cb => cb.value);
   if (!selected.length) { alert("Select at least one model."); return; }
 
-  // Hide empty state and show spinners.
+
   if (emptyStateEl) emptyStateEl.classList.add("hidden");
   resultsEl.innerHTML = selected.map(spinnerCard).join("");
   combinedSec.classList.add("hidden");
@@ -123,7 +116,7 @@ async function send() {
     const data = await resp.json();
     if (data.error) { alert(data.error); return; }
 
-    // Fill cards.
+  
     const results = data.results || [];
     const fastest = results
       .filter(r => !r.error && typeof r.time === "number")
@@ -131,7 +124,7 @@ async function send() {
     const fastestModel = fastest ? fastest.model : null;
     results.forEach(r => fillCard(r, fastestModel));
 
-    // Combined answer.
+    
     if (data.combined) {
       combinedSec.classList.remove("hidden");
       if (data.combined.error) {
